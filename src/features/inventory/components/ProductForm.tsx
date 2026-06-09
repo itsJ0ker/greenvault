@@ -70,14 +70,7 @@ export function ProductForm({ initialData, onSubmit, isLoading }: ProductFormPro
               </SelectContent>
             </Select>
           </div>
-          <div className="space-y-2">
-            <Label>SKU</Label>
-            <Input {...register("sku")} required className="glass font-mono" />
-          </div>
-          <div className="space-y-2">
-            <Label>Barcode / UPC</Label>
-            <Input {...register("barcode")} className="glass font-mono" />
-          </div>
+
           <div className="space-y-2">
             <Label>THC %</Label>
             <Input type="number" step="0.1" {...register("thc_percent")} className="glass" />
@@ -86,10 +79,7 @@ export function ProductForm({ initialData, onSubmit, isLoading }: ProductFormPro
             <Label>CBD %</Label>
             <Input type="number" step="0.1" {...register("cbd_percent")} className="glass" />
           </div>
-          <div className="space-y-2">
-            <Label>Purchase Cost (₹)</Label>
-            <Input type="number" step="0.01" {...register("purchase_cost")} className="glass" />
-          </div>
+
           <div className="space-y-2">
             <Label>Selling Price (₹)</Label>
             <Input type="number" step="0.01" {...register("selling_price")} className="glass" />
@@ -118,10 +108,7 @@ export function ProductForm({ initialData, onSubmit, isLoading }: ProductFormPro
             <Label>Minimum Stock Alert</Label>
             <Input type="number" {...register("min_stock")} className="glass" />
           </div>
-          <div className="space-y-2">
-            <Label>Supplier</Label>
-            <Input {...register("supplier")} className="glass" />
-          </div>
+
           <div className="space-y-2">
             <Label>Batch Number</Label>
             <Input {...register("batch_number")} className="glass font-mono" />

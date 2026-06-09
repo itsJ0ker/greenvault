@@ -30,7 +30,6 @@ export function ExpenseForm({ initialData, onSubmit, isLoading }: ExpenseFormPro
     }
   });
 
-  const category = watch("category");
   const payment_method = watch("payment_method");
 
   return (
@@ -38,19 +37,7 @@ export function ExpenseForm({ initialData, onSubmit, isLoading }: ExpenseFormPro
       <div className="grid grid-cols-2 gap-4">
         <div className="space-y-2">
           <Label>Category</Label>
-          <Select value={category} onValueChange={(val) => setValue("category", val as string)}>
-            <SelectTrigger className="glass">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent className="glass">
-              <SelectItem value="Inventory">Inventory</SelectItem>
-              <SelectItem value="Rent">Rent</SelectItem>
-              <SelectItem value="Utilities">Utilities</SelectItem>
-              <SelectItem value="Marketing">Marketing</SelectItem>
-              <SelectItem value="Salaries">Salaries</SelectItem>
-              <SelectItem value="Other">Other</SelectItem>
-            </SelectContent>
-          </Select>
+          <Input {...register("category")} required className="glass" placeholder="e.g. Utilities, Rent" />
         </div>
         <div className="space-y-2">
           <Label>Amount (₹)</Label>

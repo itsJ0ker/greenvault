@@ -24,3 +24,14 @@ export async function getSales() {
     return [];
   }
 }
+
+export async function deleteSale(id: string) {
+  try {
+    await SalesService.deleteSale(id);
+    revalidatePath("/dashboard/history");
+    revalidatePath("/dashboard/inventory");
+    return { success: true };
+  } catch (error) {
+    return { success: false, error: (error as Error).message };
+  }
+}

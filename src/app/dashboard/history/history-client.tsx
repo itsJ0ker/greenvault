@@ -12,9 +12,11 @@ import {
 } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Search, Eye, Download, Filter, Calendar } from "lucide-react";
+import { Search, Eye, Download, Filter, Calendar, Trash2 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { format } from "date-fns";
+import { toast } from "sonner";
+import { deleteSale } from "@/actions/sales";
 import {
   Dialog,
   DialogContent,
@@ -28,9 +30,21 @@ interface HistoryClientProps {
 }
 
 export function HistoryClient({ initialSales, customers }: HistoryClientProps) {
-  const [sales] = useState(initialSales);
+  const [sales, setSales] = useState(initialSales);
   const [search, setSearch] = useState("");
   const [selectedSale, setSelectedSale] = useState<Sale | null>(null);
+
+  const handleDelete = async (id: string) => {
+    if (confirm("Are you sure you want to delete this sale? This will refund the inventory stock.")) {
+      const result = await deleteSale(id);
+      if (result.success) {
+        setSales(sales.filter(s => s.sale_id !== id));
+        toast.success("Sale deleted successfully");
+      } else {
+        toast.error(result.error || "Failed to delete sale");
+      }
+    }
+  };
 
   const filteredSales = sales.filter(s => 
     s.invoice_number.toLowerCase().includes(search.toLowerCase()) ||
@@ -114,6 +128,14 @@ export function HistoryClient({ initialSales, customers }: HistoryClientProps) {
                       </Button>
                       <Button size="icon" variant="ghost" className="w-8 h-8 text-muted-foreground hover:text-primary">
                         <Download className="w-4 h-4" />
+                      </Button>
+                      <Button 
+                        size="icon" 
+                        variant="ghost" 
+                        className="w-8 h-8 text-muted-foreground hover:text-destructive transition-colors"
+                        onClick={() => handleDelete(sale.sale_id)}
+                      >
+                        <Trash2 className="w-4 h-4" />
                       </Button>
                     </div>
                   </TableCell>

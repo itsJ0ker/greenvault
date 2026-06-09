@@ -33,14 +33,7 @@ export function CustomerForm({ initialData, onSubmit, isLoading }: CustomerFormP
           <Label>Full Name</Label>
           <Input {...register("full_name")} required className="glass" />
         </div>
-        <div className="space-y-2">
-          <Label>Email</Label>
-          <Input type="email" {...register("email")} className="glass" />
-        </div>
-        <div className="space-y-2">
-          <Label>Phone</Label>
-          <Input {...register("phone")} required className="glass" />
-        </div>
+
         <div className="space-y-2">
           <Label>Loyalty Points</Label>
           <Input type="number" {...register("loyalty_points")} className="glass" />

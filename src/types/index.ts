@@ -55,7 +55,7 @@ export interface Sale {
   discount: number;
   tax: number;
   total: number;
-  payment_type: 'Cash' | 'Card' | 'Crypto' | 'Transfer' | 'Split';
+  payment_type: 'Cash' | 'Card' | 'Crypto' | 'Transfer' | 'Split' | 'UPI';
   payment_status: 'Paid' | 'Pending' | 'Partial';
   notes: string;
   created_at: string;

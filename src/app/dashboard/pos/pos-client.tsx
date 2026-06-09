@@ -16,7 +16,8 @@ import {
   Minus,
   CreditCard,
   Banknote,
-  Bitcoin
+  Bitcoin,
+  QrCode
 } from "lucide-react";
 import { toast } from "sonner";
 import { createSale } from "@/actions/sales";
@@ -40,7 +41,7 @@ export function POSClient({ products, customers }: POSClientProps) {
   const [cart, setCart] = useState<SaleItem[]>([]);
   const [search, setSearch] = useState("");
   const [selectedCustomer, setSelectedCustomer] = useState<Customer | null>(null);
-  const [paymentType, setPaymentType] = useState<'Cash' | 'Card' | 'Crypto' | 'Transfer' | 'Split'>('Cash');
+  const [paymentType, setPaymentType] = useState<'Cash' | 'Card' | 'Crypto' | 'Transfer' | 'Split' | 'UPI'>('Cash');
   const [taxRate, setTaxRate] = useState(15); // Default 15%
   const [discount, setDiscount] = useState(0);
   const [notes, setNotes] = useState("");
@@ -88,6 +89,24 @@ export function POSClient({ products, customers }: POSClientProps) {
       if (item.product_id === productId) {
         const newQty = Math.max(1, item.quantity + delta);
         return { ...item, quantity: newQty, total: newQty * item.unit_price };
+      }
+      return item;
+    }));
+  };
+
+  const updatePrice = (productId: string, newPrice: number) => {
+    setCart(prev => prev.map(item => {
+      if (item.product_id === productId) {
+        return { ...item, unit_price: newPrice, total: newPrice * item.quantity };
+      }
+      return item;
+    }));
+  };
+
+  const updateTotal = (productId: string, newTotal: number) => {
+    setCart(prev => prev.map(item => {
+      if (item.product_id === productId) {
+        return { ...item, total: newTotal, unit_price: item.quantity > 0 ? newTotal / item.quantity : 0 };
       }
       return item;
     }));
@@ -236,13 +255,40 @@ export function POSClient({ products, customers }: POSClientProps) {
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
                   </div>
-                  <div className="flex justify-between items-center">
-                    <div className="flex items-center gap-3 bg-black/40 rounded-lg px-2 py-1 border border-white/5">
+                  <div className="flex justify-between items-end gap-2 mt-1">
+                    <div className="flex items-center gap-3 bg-black/40 rounded-lg px-2 py-1.5 border border-white/5 h-fit">
                       <button onClick={() => updateQuantity(item.product_id, -1)} className="hover:text-primary transition-colors"><Minus className="w-3 h-3" /></button>
                       <span className="font-mono text-sm w-4 text-center">{item.quantity}</span>
                       <button onClick={() => updateQuantity(item.product_id, 1)} className="hover:text-primary transition-colors"><Plus className="w-3 h-3" /></button>
                     </div>
-                    <span className="font-mono font-bold text-primary">₹{item.total.toFixed(2)}</span>
+                    <div className="flex flex-col items-end gap-1.5">
+                      <div className="flex items-center gap-2">
+                        <span className="text-[9px] text-muted-foreground uppercase font-bold tracking-wider">Price ₹</span>
+                        <Input
+                          type="number"
+                          className="h-6 w-20 p-1 text-right bg-white/5 border-white/10 text-xs font-mono text-primary"
+                          value={item.unit_price === 0 ? '' : item.unit_price}
+                          onChange={(e) => {
+                            const val = e.target.value === '' ? 0 : Number(e.target.value);
+                            updatePrice(item.product_id, val);
+                          }}
+                          step="0.01"
+                        />
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <span className="text-[9px] text-muted-foreground uppercase font-bold tracking-wider">Total ₹</span>
+                        <Input
+                          type="number"
+                          className="h-6 w-20 p-1 text-right bg-white/5 border-white/10 text-xs font-mono font-bold text-primary"
+                          value={item.total === 0 ? '' : item.total}
+                          onChange={(e) => {
+                            const val = e.target.value === '' ? 0 : Number(e.target.value);
+                            updateTotal(item.product_id, val);
+                          }}
+                          step="0.01"
+                        />
+                      </div>
+                    </div>
                   </div>
                 </div>
               ))
@@ -297,7 +343,7 @@ export function POSClient({ products, customers }: POSClientProps) {
               </div>
             </div>
 
-            <div className="grid grid-cols-3 gap-2">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-2">
               <PaymentButton 
                 active={paymentType === 'Cash'} 
                 onClick={() => setPaymentType('Cash')}
@@ -309,6 +355,12 @@ export function POSClient({ products, customers }: POSClientProps) {
                 onClick={() => setPaymentType('Card')}
                 icon={CreditCard}
                 label="Card"
+              />
+              <PaymentButton 
+                active={paymentType === 'UPI'} 
+                onClick={() => setPaymentType('UPI')}
+                icon={QrCode}
+                label="UPI"
               />
               <PaymentButton 
                 active={paymentType === 'Crypto'} 

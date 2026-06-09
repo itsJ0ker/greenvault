@@ -40,5 +40,25 @@ export const SalesService = {
   async getByInvoice(invoiceNumber: string): Promise<Sale | undefined> {
     const sales = await this.getAll();
     return sales.find(s => s.invoice_number === invoiceNumber);
+  },
+
+  async deleteSale(saleId: string): Promise<void> {
+    const sales = await this.getAll();
+    const sale = sales.find(s => s.sale_id === saleId);
+    if (sale) {
+      for (const item of sale.items_json) {
+        try {
+          await InventoryService.updateStock(
+            item.product_id,
+            item.quantity,
+            `Refund for deleted sale ${sale.invoice_number}`,
+            'ADMIN'
+          );
+        } catch(e) {
+          console.error("Failed to refund stock for", item.product_id);
+        }
+      }
+      await sheetsService.deleteRow(SHEET_NAME, 'sale_id', saleId);
+    }
   }
 };

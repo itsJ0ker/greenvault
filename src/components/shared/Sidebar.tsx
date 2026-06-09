@@ -12,7 +12,6 @@ import {
   Settings, 
   LogOut,
   Wallet,
-  Truck,
   History
 } from "lucide-react";
 import { signOut } from "next-auth/react";
@@ -23,7 +22,6 @@ const menuItems = [
   { icon: History, label: "History", href: "/dashboard/history" },
   { icon: Package, label: "Inventory", href: "/dashboard/inventory" },
   { icon: Users, label: "Customers", href: "/dashboard/customers" },
-  { icon: Truck, label: "Suppliers", href: "/dashboard/suppliers" },
   { icon: Wallet, label: "Expenses", href: "/dashboard/expenses" },
   { icon: BarChart3, label: "Analytics", href: "/dashboard/analytics" },
   { icon: Settings, label: "Settings", href: "/dashboard/settings" },
